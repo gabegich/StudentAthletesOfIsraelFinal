@@ -240,15 +240,18 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <script>
 
 const SIL="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 150'%3E%3Cellipse cx='40' cy='20' rx='13' ry='14' fill='%23000'/%3E%3Cpath d='M40 33 C20 36 18 70 20 100 L26 150 L36 150 L38 104 L42 104 L44 150 L54 150 L60 100 C62 70 60 36 40 33Z' fill='%23000'/%3E%3C/svg%3E";
-const ICON={Basketball:"🏀",Archery:"🏹",Fencing:"🤺","Beach Volleyball":"🏐",Judo:"🥋",Sailing:"⛵",Windsurfing:"🏄"};
+const ICON={Basketball:"🏀",Archery:"🏹",Fencing:"🤺","Beach Volleyball":"🏐",Volleyball:"🏐",Judo:"🥋",Sailing:"⛵",Windsurfing:"🏄",Goalball:"🥅",Football:"⚽",Taekwondo:"🥋"};
 const ATH=[
- {file:"GaliMeltzerRog",first:"גלי",last:"מלצר רוג",sport:"כדורסל",cat:"Basketball",deg:"משפטים",club:"אליצור רמלה",age:22,rank:null,medal:"",goal:"ליגת העל"},
+ {file:"GaliMeltzerRog",first:"גלי",last:"מלצר רוג",sport:"כדורסל",cat:"Basketball",deg:"משפטים",club:"אליצור רמלה",age:22,rank:null,nat:true,medal:"",goal:"ליגת העל"},
  {file:"ToharTamir",first:"טהר",last:"טמיר",sport:"קשתות · מורכבת",cat:"Archery",deg:"ניהול טכנולוגיה",club:"הפועל כפר סילבר",age:22,rank:475,medal:"",goal:"LA 2028"},
- {file:"AlmaIfergan",first:"עלמה",last:"איפרגן",sport:"קשתות · מורכבת",cat:"Archery",deg:"ניהול טכנולוגיה",club:"מכבי תל־אביב",age:21,rank:219,medal:"🥈",goal:"LA 2028"},
  {file:"YuvalYitzhaki",first:"יובל",last:"יצחקי",sport:"סיוף · חרב-אפה",cat:"Fencing",deg:"כלכלה־חשבונאות",club:"נבחרת ישראל",age:20,rank:303,medal:"🥉",goal:"LA 2028"},
- {file:"EylonElazar",first:"איילון",last:"אלעזר",sport:"כדורעף חופים",cat:"Beach Volleyball",deg:"בר־אילן",club:"מכבי תל־אביב",age:25,rank:8,medal:"🏅",goal:"LA 2028"},
+ {file:"SalsabilSawaed",first:"סלסביל",last:"סואעד",sport:"כדור שער",cat:"Goalball",path:"מסלול פאראלימפי",deg:null,club:"נבחרת ישראל לנוער",age:23,rank:null,nat:true,medal:"",goal:null},
+ {file:"EylonElazar",first:"איילון",last:"אלעזר",sport:"כדורעף חופים",cat:"Beach Volleyball",deg:"כלכלה",club:"מכבי תל־אביב",age:25,rank:8,medal:"🏅",goal:"LA 2028"},
+ {file:"ValeriaZlotin",first:"ולריה",last:"זלוטין",sport:"כדורעף",cat:"Volleyball",deg:null,club:null,age:21,rank:null,medal:"",goal:null},
  {file:"ShakedAmichai",first:"שקד",last:"עמיחי",sport:"ג\'ודו · 70 ק״ג",cat:"Judo",deg:"מדעי המחשב",club:"ה.ל.ה.ב",age:26,rank:165,medal:"🥉",goal:"LA 2028"},
  {file:"InbalShemesh",first:"ענבל",last:"שמש",sport:"ג\'ודו · 57 ק״ג",cat:"Judo",deg:"הנדסת תעשייה ומערכות מידע",club:"מכבי חיפה",age:29,rank:30,medal:"🥇",goal:"LA 2028"},
+ {file:"AlexandraGrischuk",first:"אלכסנדרה",last:"גרישצ׳וק",sport:"טאקוונדו",cat:"Taekwondo",deg:"לימודי אסיה",club:null,age:null,rank:null,medal:"",goal:null},
+ {file:"OmerKats",first:"עומר",last:"כץ",sport:"כדורגל · שוער",cat:"Football",path:"מסלול עילית",deg:null,club:"הפועל פתח־תקווה",age:28,rank:null,medal:"",goal:null},
  {file:"NitaiHasson",first:"ניתאי",last:"חסון",sport:"שייט · 470",cat:"Sailing",deg:"בר־אילן",club:"הפועל שדות־ים",age:28,rank:9,medal:"🥇",goal:"LA 2028"},
  {file:"ShaharTibi",first:"שחר",last:"טיבי",sport:"גלישת רוח · iQFoil",cat:"Windsurfing",deg:"בר־אילן",club:"נבחרת ישראל",age:28,rank:8,medal:"🥇",goal:"LA 2028"}
 ];
@@ -257,27 +260,31 @@ const N=ATH.length;
 const strip=document.getElementById('strip'), intro=document.getElementById('intro'), cue=document.getElementById('cue'), dotsEl=document.getElementById('dots'), endcard=document.getElementById('endcard'), stage=document.getElementById('stage');
 var AS=0.13, AE=0.86;   // athlete scrub region within scroll progress; [AE,1] = end card
 var cells=[], dots=[];
+var L={age:"גיל",world:"דירוג",nat:"נבחרת",team:"נבחרת",next:"יעד",path:"מסלול אולימפי"};
 ATH.forEach(function(a,i){
-  var src=a.file+"-Cutout.png", ic=ICON[a.cat]||"🏅";
+  var ic=ICON[a.cat]||"🏅";
   var c=document.createElement('div'); c.className='cell';
+  var st=[];
+  if(a.age) st.push('<div class="st"><b>'+a.age+'</b><span>'+L.age+'</span></div>');
+  if(a.rank) st.push('<div class="st"><b>#'+a.rank+'</b><span>'+L.world+'</span></div>');
+  else if(a.nat) st.push('<div class="st"><b>'+L.nat+'</b><span>'+L.team+'</span></div>');
+  if(a.goal) st.push('<div class="st"><b>'+a.goal+'</b><span>'+L.next+'</span></div>');
+  var dl=[a.deg,a.club].filter(Boolean);
   c.innerHTML=
     '<div class="spot"></div><div class="floor-glow"></div>'+
-    '<div class="cut sil"><img class="cimg" alt="'+a.first+' '+a.last+'"><div class="csil"></div><span class="cemoji">'+ic+'</span></div>'+
+    '<div class="cut sil"><img class="cimg" alt="'+a.first+' '+a.last+'" decoding="async"><div class="csil"></div><span class="cemoji">'+ic+'</span></div>'+
     '<div class="plate">'+
-      '<div class="kick">'+(a.medal?a.medal+' ':'')+'מסלול אולימפי</div>'+
+      '<div class="kick">'+(a.medal?a.medal+' ':'')+(a.path||L.path)+'</div>'+
       '<div class="nm">'+a.first+' <b>'+a.last+'</b></div>'+
       '<div class="sp">'+a.sport+'</div>'+
-      '<div class="stats">'+
-        '<div class="st"><b>'+a.age+'</b><span>גיל</span></div>'+
-        '<div class="st"><b>'+(a.rank?('#'+a.rank):'נבחרת')+'</b><span>'+(a.rank?'דירוג':'נבחרת')+'</span></div>'+
-        '<div class="st"><b>'+a.goal+'</b><span>יעד</span></div>'+
-      '</div>'+
-      '<div class="deg">🎓 '+a.deg+' &middot; '+a.club+'</div>'+
+      (st.length?'<div class="stats">'+st.join('')+'</div>':'')+
+      (dl.length?'<div class="deg">'+(a.deg?'🎓 ':'')+dl.join(' &middot; ')+'</div>':'')+
     '</div>';
   strip.appendChild(c); cells.push(c);
   var cut=c.querySelector('.cut'); cut.style.setProperty('--sil','url("'+SIL+'")');
   var img=c.querySelector('.cimg');
-  var im=new Image(); im.onload=function(){ img.src=src; cut.classList.remove('sil'); }; im.src=src;
+  // WebP first (a tenth of the size), PNG if WebP is missing
+  (function load(srcs){ var im=new Image(); im.onload=function(){ img.src=im.src; cut.classList.remove('sil'); }; im.onerror=function(){ if(srcs.length>1) load(srcs.slice(1)); }; im.src=srcs[0]; })([a.file+"-Cutout.webp", a.file+"-Cutout.png"]);
   var dt=document.createElement('i'); dotsEl.appendChild(dt); dots.push(dt);
 });
 

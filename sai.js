@@ -33,6 +33,30 @@
     }
 
 
+    // Lazy background videos: <video data-lazy><source data-src="..."></video>
+    // The file is only fetched when the video comes near the screen, and it pauses when off screen.
+    var lazyVids = document.querySelectorAll('video[data-lazy]');
+    if (lazyVids.length) {
+      var arm = function (v) {
+        if (v.dataset.armed) return;
+        v.dataset.armed = '1';
+        v.querySelectorAll('source[data-src]').forEach(function (s) { s.src = s.getAttribute('data-src'); });
+        v.load();
+      };
+      var play = function (v) { v.muted = true; var p = v.play && v.play(); if (p && p.catch) p.catch(function () {}); };
+      if ('IntersectionObserver' in window) {
+        var vio = new IntersectionObserver(function (es) {
+          es.forEach(function (e) {
+            if (e.isIntersecting) { arm(e.target); play(e.target); }
+            else if (e.target.dataset.armed) { e.target.pause(); }
+          });
+        }, { rootMargin: '300px 0px' });
+        lazyVids.forEach(function (v) { vio.observe(v); });
+      } else {
+        lazyVids.forEach(function (v) { arm(v); play(v); });
+      }
+    }
+
     // WhatsApp contact bubble — injected once per page
     if (!document.querySelector('.whatsapp-bubble')) {
       var phone = (document.body.getAttribute('data-whatsapp') || '972500000000').replace(/[^0-9]/g,'');

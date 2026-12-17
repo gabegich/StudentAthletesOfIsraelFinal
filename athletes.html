@@ -239,15 +239,18 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <script>
 
 const SIL="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 150'%3E%3Cellipse cx='40' cy='20' rx='13' ry='14' fill='%23000'/%3E%3Cpath d='M40 33 C20 36 18 70 20 100 L26 150 L36 150 L38 104 L42 104 L44 150 L54 150 L60 100 C62 70 60 36 40 33Z' fill='%23000'/%3E%3C/svg%3E";
-const ICON={Basketball:"🏀",Archery:"🏹",Fencing:"🤺","Beach Volleyball":"🏐",Judo:"🥋",Sailing:"⛵",Windsurfing:"🏄"};
+const ICON={Basketball:"🏀",Archery:"🏹",Fencing:"🤺","Beach Volleyball":"🏐",Volleyball:"🏐",Judo:"🥋",Sailing:"⛵",Windsurfing:"🏄",Goalball:"🥅",Football:"⚽",Taekwondo:"🥋"};
 const ATH=[
- {file:"GaliMeltzerRog",first:"Gali",last:"Meltzer-Rog",sport:"Basketball",cat:"Basketball",deg:"Law (LL.B.)",club:"Elitzur Ramla",age:22,rank:null,medal:"",goal:"Ligat HaAl"},
+ {file:"GaliMeltzerRog",first:"Gali",last:"Meltzer-Rog",sport:"Basketball",cat:"Basketball",deg:"Law (LL.B.)",club:"Elitzur Ramla",age:22,rank:null,nat:true,medal:"",goal:"Ligat HaAl"},
  {file:"ToharTamir",first:"Tohar",last:"Tamir",sport:"Archery · Compound",cat:"Archery",deg:"Technology Mgmt",club:"Hapoel Kfar Silver",age:22,rank:475,medal:"",goal:"LA 2028"},
- {file:"AlmaIfergan",first:"Alma",last:"Ifergan",sport:"Archery · Compound",cat:"Archery",deg:"Technology Mgmt",club:"Maccabi Tel Aviv",age:21,rank:219,medal:"🥈",goal:"LA 2028"},
  {file:"YuvalYitzhaki",first:"Yuval",last:"Yitzhaki",sport:"Fencing · Épée",cat:"Fencing",deg:"Economics & Acc.",club:"Israel National Team",age:20,rank:303,medal:"🥉",goal:"LA 2028"},
- {file:"EylonElazar",first:"Eylon",last:"Elazar",sport:"Beach Volleyball",cat:"Beach Volleyball",deg:"Bar-Ilan",club:"Maccabi Tel Aviv",age:25,rank:8,medal:"🏅",goal:"LA 2028"},
- {file:"ShakedAmichai",first:"Shaked",last:"Amichai",sport:"Judo · −70kg",cat:"Judo",deg:"Computer Science",club:"HELB",age:26,rank:165,medal:"🥉",goal:"LA 2028"},
+ {file:"SalsabilSawaed",first:"Salsabil",last:"Sawaed",sport:"Goalball",cat:"Goalball",path:"Paralympic Pathway",deg:null,club:"Israel Youth Team",age:23,rank:null,nat:true,medal:"",goal:null},
+ {file:"EylonElazar",first:"Eylon",last:"Elazar",sport:"Beach Volleyball",cat:"Beach Volleyball",deg:"Economics",club:"Maccabi Tel Aviv",age:25,rank:8,medal:"🏅",goal:"LA 2028"},
+ {file:"ValeriaZlotin",first:"Valeria",last:"Zlotin",sport:"Volleyball",cat:"Volleyball",deg:null,club:null,age:21,rank:null,medal:"",goal:null},
+ {file:"ShakedAmichai",first:"Shaked",last:"Amihai",sport:"Judo · −70kg",cat:"Judo",deg:"Computer Science",club:"HELB",age:26,rank:165,medal:"🥉",goal:"LA 2028"},
  {file:"InbalShemesh",first:"Inbal",last:"Shemesh",sport:"Judo · −57kg",cat:"Judo",deg:"Ind. Eng. & IS",club:"Maccabi Haifa",age:29,rank:30,medal:"🥇",goal:"LA 2028"},
+ {file:"AlexandraGrischuk",first:"Alexandra",last:"Grischuk",sport:"Taekwondo",cat:"Taekwondo",deg:"Asian Studies",club:null,age:null,rank:null,medal:"",goal:null},
+ {file:"OmerKats",first:"Omer",last:"Kats",sport:"Football · Goalkeeper",cat:"Football",path:"Elite Pathway",deg:null,club:"Hapoel Petah Tikva",age:28,rank:null,medal:"",goal:null},
  {file:"NitaiHasson",first:"Nitai",last:"Hasson",sport:"Sailing · 470",cat:"Sailing",deg:"Bar-Ilan",club:"Hapoel Sdot-Yam",age:28,rank:9,medal:"🥇",goal:"LA 2028"},
  {file:"ShaharTibi",first:"Shahar",last:"Tibi",sport:"Windsurfing · iQFoil",cat:"Windsurfing",deg:"Bar-Ilan",club:"Israel National Team",age:28,rank:8,medal:"🥇",goal:"LA 2028"}
 ];
@@ -256,27 +259,31 @@ const N=ATH.length;
 const strip=document.getElementById('strip'), intro=document.getElementById('intro'), cue=document.getElementById('cue'), dotsEl=document.getElementById('dots'), endcard=document.getElementById('endcard'), stage=document.getElementById('stage');
 var AS=0.13, AE=0.86;   // athlete scrub region within scroll progress; [AE,1] = end card
 var cells=[], dots=[];
+var L={age:"Age",world:"World",nat:"NAT",team:"Team",next:"Next",path:"Olympic Pathway"};
 ATH.forEach(function(a,i){
-  var src=a.file+"-Cutout.png", ic=ICON[a.cat]||"🏅";
+  var ic=ICON[a.cat]||"🏅";
   var c=document.createElement('div'); c.className='cell';
+  var st=[];
+  if(a.age) st.push('<div class="st"><b>'+a.age+'</b><span>'+L.age+'</span></div>');
+  if(a.rank) st.push('<div class="st"><b>#'+a.rank+'</b><span>'+L.world+'</span></div>');
+  else if(a.nat) st.push('<div class="st"><b>'+L.nat+'</b><span>'+L.team+'</span></div>');
+  if(a.goal) st.push('<div class="st"><b>'+a.goal+'</b><span>'+L.next+'</span></div>');
+  var dl=[a.deg,a.club].filter(Boolean);
   c.innerHTML=
     '<div class="spot"></div><div class="floor-glow"></div>'+
-    '<div class="cut sil"><img class="cimg" alt="'+a.first+' '+a.last+'"><div class="csil"></div><span class="cemoji">'+ic+'</span></div>'+
+    '<div class="cut sil"><img class="cimg" alt="'+a.first+' '+a.last+'" decoding="async"><div class="csil"></div><span class="cemoji">'+ic+'</span></div>'+
     '<div class="plate">'+
-      '<div class="kick">'+(a.medal?a.medal+' ':'')+'Olympic Pathway</div>'+
+      '<div class="kick">'+(a.medal?a.medal+' ':'')+(a.path||L.path)+'</div>'+
       '<div class="nm">'+a.first+' <b>'+a.last+'</b></div>'+
       '<div class="sp">'+a.sport+'</div>'+
-      '<div class="stats">'+
-        '<div class="st"><b>'+a.age+'</b><span>Age</span></div>'+
-        '<div class="st"><b>'+(a.rank?('#'+a.rank):'NAT')+'</b><span>'+(a.rank?'World':'Team')+'</span></div>'+
-        '<div class="st"><b>'+a.goal+'</b><span>Next</span></div>'+
-      '</div>'+
-      '<div class="deg">🎓 '+a.deg+' &middot; '+a.club+'</div>'+
+      (st.length?'<div class="stats">'+st.join('')+'</div>':'')+
+      (dl.length?'<div class="deg">'+(a.deg?'🎓 ':'')+dl.join(' &middot; ')+'</div>':'')+
     '</div>';
   strip.appendChild(c); cells.push(c);
   var cut=c.querySelector('.cut'); cut.style.setProperty('--sil','url("'+SIL+'")');
   var img=c.querySelector('.cimg');
-  var im=new Image(); im.onload=function(){ img.src=src; cut.classList.remove('sil'); }; im.src=src;
+  // WebP first (a tenth of the size), PNG if WebP is missing
+  (function load(srcs){ var im=new Image(); im.onload=function(){ img.src=im.src; cut.classList.remove('sil'); }; im.onerror=function(){ if(srcs.length>1) load(srcs.slice(1)); }; im.src=srcs[0]; })([a.file+"-Cutout.webp", a.file+"-Cutout.png"]);
   var dt=document.createElement('i'); dotsEl.appendChild(dt); dots.push(dt);
 });
 
